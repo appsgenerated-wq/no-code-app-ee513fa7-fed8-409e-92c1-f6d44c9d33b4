@@ -1,0 +1,56 @@
+name: FoodieFinds
+description: A platform to discover and share amazing recipes.
+
+entities:
+  User:
+    authenticable: true
+    properties:
+      - { name: name, validation: { required: true } }
+      - { name: email, type: email, validation: { required: true, unique: true } }
+      - { name: avatar, type: image, options: { sizes: { thumbnail: { width: 100, height: 100 } } } }
+      - { name: role, type: choice, options: { values: [admin, user], default: user } }
+    access_policies:
+      - role: admin
+        permissions: [create, read, update, delete]
+      - role: user
+        permissions: [read, update]
+        condition: "user.id === id"
+
+  Recipe:
+    properties:
+      - { name: title, validation: { required: true } }
+      - { name: description, type: text, validation: { required: true } }
+      - { name: ingredients, type: text, validation: { required: true } }
+      - { name: instructions, type: text, validation: { required: true } }
+      - { name: prepTime, type: number, options: { label: 'Prep Time (mins)' } }
+      - { name: cookTime, type: number, options: { label: 'Cook Time (mins)' } }
+      - { name: image, type: image, options: { sizes: { card: { width: 400, height: 300 } } } }
+      - { name: status, type: choice, options: { values: [draft, published], default: published } }
+    belongsTo:
+      - { name: author, entity: User }
+    hasMany:
+      - { name: reviews, entity: Review }
+    access_policies:
+      - role: admin
+        permissions: [create, read, update, delete]
+      - role: user
+        permissions: [create, read]
+      - role: user
+        permissions: [update, delete]
+        condition: "user.id === author.id"
+
+  Review:
+    properties:
+      - { name: rating, type: number, validation: { required: true, min: 1, max: 5 } }
+      - { name: comment, type: text }
+    belongsTo:
+      - { name: author, entity: User }
+      - { name: recipe, entity: Recipe }
+    access_policies:
+      - role: admin
+        permissions: [create, read, update, delete]
+      - role: user
+        permissions: [create, read]
+      - role: user
+        permissions: [update, delete]
+        condition: "user.id === author.id"
